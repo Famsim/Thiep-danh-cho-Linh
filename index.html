@@ -104,11 +104,6 @@ body {
 .icon-btn:active { transform: scale(0.95); }
 .icon-btn svg { width: 1.15rem; height: 1.15rem; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.icon-btn.playing {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 /* =========================================================
    WIDGET ĐĨA THAN & BANNER Ở GÓC DƯỚI BÊN TRÁI MÀN HÌNH
    ========================================================= */
@@ -140,7 +135,6 @@ body {
   border-color: rgba(209, 56, 68, 0.65);
 }
 
-/* Ảnh Banner mờ chạy nền bên trong thẻ đĩa than */
 .vinyl-banner-bg {
   position: absolute;
   inset: 0;
@@ -156,7 +150,6 @@ body {
   opacity: 0.34;
 }
 
-/* Cụm đĩa than + kim đĩa */
 .turntable {
   position: relative;
   width: 3.45rem;
@@ -187,7 +180,6 @@ body {
   animation-play-state: paused;
 }
 
-/* Ánh lóa chữ V đặc trưng trên mặt đĩa vinyl */
 .vinyl-disc::before {
   content: "";
   position: absolute;
@@ -214,7 +206,6 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* Nhãn giữa đĩa than in ảnh banner bài hát */
 .vinyl-label {
   width: 1.55rem;
   height: 1.55rem;
@@ -226,7 +217,6 @@ body {
   position: relative;
   z-index: 2;
 }
-/* Lỗ trục giữa đĩa */
 .vinyl-label::after {
   content: "";
   position: absolute;
@@ -240,7 +230,6 @@ body {
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
-/* Kim gạt đĩa than */
 .tonearm {
   position: absolute;
   top: -0.1rem;
@@ -262,7 +251,6 @@ body {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
 }
 
-/* Thông tin bài hát bên cạnh đĩa than */
 .vinyl-meta {
   position: relative;
   z-index: 1;
@@ -323,7 +311,6 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Trên màn hình điện thoại nhỏ, đẩy cụm nút điều khiển lên trên đĩa than một chút để không đè nhau */
 @media (max-width: 680px) {
   .ui {
     padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
@@ -1007,7 +994,7 @@ dialog .row { margin-top: 1.1rem; justify-content: flex-end; }
 <body>
 
 <canvas id="ambient"></canvas>
-<audio id="bgm" loop preload="auto"></audio>
+<audio id="bgm" src="de-danh-cho-em.mp3" loop preload="auto" playsinline></audio>
 
 <div class="topbar">
   <button class="icon-btn" id="btnSound" aria-label="Bật/tắt hiệu ứng âm thanh" title="Hiệu ứng âm thanh">
@@ -1162,9 +1149,8 @@ dialog .row { margin-top: 1.1rem; justify-content: flex-end; }
         vinylBannerBg = $('vinylBannerBg'), vinylLabel = $('vinylLabel');
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const KEY = 'star-envelope-v9';
+  const KEY = 'star-envelope-v10';
 
-  /* Banner SVG mặc định thiết kế riêng theo chủ đề "Để Dành Cho Em - Dangrangto" */
   const DEFAULT_BANNER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
       <defs>
@@ -1197,7 +1183,6 @@ dialog .row { margin-top: 1.1rem; justify-content: flex-end; }
     </svg>
   `);
 
-  /* Thông tin mặc định */
   let state = {
     to: 'Linh',
     msg: `Hello Linh cute nhé ❤️
@@ -1233,7 +1218,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
 
-  /* Nạp ảnh Banner cho đĩa than (tự fallback về banner nghệ thuật nếu chưa có file banner.jpg) */
   function applyBannerArt() {
     const custom = (state.banner || '').trim();
     if (!custom) {
@@ -1254,11 +1238,40 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
   }
 
   /* =========================================================
-     HỆ THỐNG PHÁT NHẠC & ĐĨA THAN XOAY
+     PHÁT NHẠC NGAY KHI MỞ THƯ (ĐỒNG BỘ TRONG USER GESTURE)
      ========================================================= */
   let soundOn = true, audioCtx = null;
   let musicPlaying = false, fallbackTimer = null, noteStep = 0;
   let customObjectUrl = null;
+  let fallbackIndex = 0;
+  const FALLBACK_FILES = ['de-danh-cho-em.mp3', 'De danh cho em.mp3', 'music.mp3'];
+
+  function prepareAudioSource() {
+    const src = customObjectUrl || (state.music || '').trim() || 'de-danh-cho-em.mp3';
+    if (bgm.getAttribute('src') !== src) {
+      bgm.src = src;
+      bgm.load();
+    }
+    bgm.volume = 0.72;
+  }
+  prepareAudioSource();
+
+  /* Nếu file nhạc chính bị lỗi (404), tự động thử các tên dự phòng khác */
+  bgm.addEventListener('error', () => {
+    if (customObjectUrl) return;
+    while (fallbackIndex < FALLBACK_FILES.length) {
+      const nextSrc = FALLBACK_FILES[fallbackIndex++];
+      if (bgm.getAttribute('src') !== nextSrc) {
+        bgm.src = nextSrc;
+        bgm.load();
+        if (musicPlaying) {
+          bgm.play().catch(() => startFallbackMusic());
+        }
+        return;
+      }
+    }
+    if (musicPlaying) startFallbackMusic();
+  });
 
   function ensureAudioCtx() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1266,7 +1279,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     return audioCtx;
   }
 
-  /* Giai điệu lo-fi / R&B nhẹ nhàng dự phòng nếu chưa đặt file de-danh-cho-em.mp3 */
   const CHILL_NOTES = [
     [349.23, 0.8], [440.00, 0.8], [523.25, 1.2], [493.88, 1.2],
     [440.00, 0.8], [392.00, 0.8], [329.63, 1.2], [349.23, 1.2],
@@ -1298,7 +1310,7 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     updateMusicUI();
     const tempo = 0.46;
     function nextNote() {
-      if (!musicPlaying) return;
+      if (!musicPlaying || !bgm.paused) return;
       const [freq, beats] = CHILL_NOTES[noteStep % CHILL_NOTES.length];
       playSoftBell(freq, beats * tempo);
       noteStep++;
@@ -1317,39 +1329,24 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     vinylStatus.textContent = musicPlaying ? 'ĐANG PHÁT' : 'CHẠM ĐỂ PHÁT';
   }
 
-  async function tryPlaySrc(src) {
-    if (!src) return false;
-    try {
-      if (bgm.getAttribute('src') !== src) {
-        bgm.src = src;
-      }
-      bgm.volume = 0.65;
-      await bgm.play();
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
+  /* Gọi đồng bộ ngay lập tức trong sự kiện bấm mở thư để trình duyệt không chặn */
+  function startMusicImmediate(notify = false) {
+    if (musicPlaying && !bgm.paused) return;
+    prepareAudioSource();
+    musicPlaying = true;
+    updateMusicUI();
 
-  async function startMusic(notify = false) {
-    if (musicPlaying) return;
-    const candidates = [];
-    if (customObjectUrl) candidates.push(customObjectUrl);
-    if (state.music && state.music.trim()) candidates.push(state.music.trim());
-    if (!candidates.includes('de-danh-cho-em.mp3')) candidates.push('de-danh-cho-em.mp3');
-    if (!candidates.includes('music.mp3')) candidates.push('music.mp3');
-
-    for (const src of candidates) {
-      if (await tryPlaySrc(src)) {
-        musicPlaying = true;
-        updateMusicUI();
+    const playPromise = bgm.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(() => {
+        stopFallbackMusic();
         if (notify) showToast(`Đang phát: ${state.songTitle} - ${state.artistName} ♪`);
-        return;
-      }
+      }).catch(() => {
+        // Nếu chưa upload file MP3 hoặc lỗi giải mã -> chuyển ngay sang nhạc nền dự phòng
+        startFallbackMusic();
+        if (notify) showToast('Đang phát nhạc nền dự phòng ♪');
+      });
     }
-
-    startFallbackMusic();
-    if (notify) showToast('Đang phát nhạc nền (đặt file de-danh-cho-em.mp3 cùng thư mục để phát bản gốc)');
   }
 
   function stopMusic(notify = false) {
@@ -1362,7 +1359,7 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
 
   function toggleMusic() {
     if (musicPlaying) stopMusic(true);
-    else startMusic(true);
+    else startMusicImmediate(true);
   }
 
   vinylDock.addEventListener('click', toggleMusic);
@@ -1417,7 +1414,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     showToast(soundOn ? 'Đã bật hiệu ứng âm thanh' : 'Đã tắt hiệu ứng âm thanh');
   });
 
-  /* Chuyển đổi giao diện Sáng / Tối */
   $('btnTheme').addEventListener('click', () => {
     const root = document.documentElement;
     const isDark = root.getAttribute('data-theme') === 'dark' ||
@@ -1429,7 +1425,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
       : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
   });
 
-  /* Tạo mã QR trang trí */
   (function buildQR() {
     let h = '';
     for (let y = 0; y < 9; y++) {
@@ -1456,9 +1451,13 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
   }
   render();
 
-  /* Trạng thái mở / đóng phong bì */
-  let isOpen = false, musicAutoStarted = false;
+  /* Trạng thái mở / đóng phong bì — Kích hoạt nhạc ngay lập tức khi mở */
+  let isOpen = false;
   function setOpen(v) {
+    if (v) {
+      // Gọi phát nhạc đầu tiên ngay trong sự kiện chạm của người dùng
+      startMusicImmediate(false);
+    }
     isOpen = v;
     scene.classList.toggle('open', v);
     if (!v) postcard.classList.remove('peek');
@@ -1469,16 +1468,11 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
       : 'Chạm vào con dấu trái tim để mở · kéo để xoay 3D';
     if (v) {
       playTone('open');
-      if (!musicAutoStarted) {
-        musicAutoStarted = true;
-        startMusic(false);
-      }
       setTimeout(burst, 420);
     }
   }
   setOpen(false);
 
-  /* Hiệu ứng bung hạt lấp lánh và trái tim */
   function burst() {
     if (reduce) return;
     const r = scene.getBoundingClientRect();
@@ -1505,7 +1499,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     }
   }
 
-  /* Vật lý kéo xoay 3D mượt mà */
   let rx = 0, ry = 0, vx = 0, vy = 0, drag = false, moved = false, lx = 0, ly = 0;
   stage.addEventListener('pointerdown', e => {
     drag = true;
@@ -1574,6 +1567,10 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
   /* Tương tác mở thư, lật mặt, đọc thư */
   scene.addEventListener('click', () => {
     if (!moved && !isOpen) setOpen(true);
+  });
+  seal.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!isOpen) setOpen(true);
   });
   seal.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -1686,6 +1683,8 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
 
   function openLetter() {
     playTone('paper');
+    // Đảm bảo nhạc cũng phát nếu người dùng mở thẳng tờ thư
+    startMusicImmediate(false);
     modal.classList.add('show');
     $('lTo').style.display = 'block';
     $('lFrom').style.display = 'block';
@@ -1778,11 +1777,13 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
       banner: $('eBanner').value.trim()
     };
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    fallbackIndex = 0;
+    prepareAudioSource();
     render();
     editor.close();
     if (musicChanged) {
       stopMusic(false);
-      startMusic(true);
+      startMusicImmediate(true);
     }
     showToast('Đã cập nhật lá thư & đĩa nhạc!');
   });
