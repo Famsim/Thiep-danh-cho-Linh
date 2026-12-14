@@ -23,7 +23,6 @@
   --lining: #b6d8f0;
   --edge: #cbd3e2;
   --glow: rgba(255, 255, 255, 0.85);
-  --gold: #eab308;
   --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpolygon points='9,3 10.6,6.8 14.6,7.1 11.5,9.7 12.5,13.6 9,11.5 5.5,13.6 6.5,9.7 3.4,7.1 7.4,6.8' fill='%231e2433' fill-opacity='0.88'/%3E%3Cpolygon points='29,21 30.2,23.9 33.3,24.2 30.9,26.2 31.7,29.2 29,27.6 26.3,29.2 27.1,26.2 24.7,24.2 27.8,23.9' fill='%231e2433' fill-opacity='0.88'/%3E%3Ccircle cx='28' cy='8' r='1.1' fill='%234682c4' fill-opacity='0.5'/%3E%3Ccircle cx='11' cy='29' r='1.1' fill='%23d13844' fill-opacity='0.45'/%3E%3C/svg%3E");
   --mx: 50%;
   --my: 50%;
@@ -74,7 +73,6 @@ body {
   z-index: 0;
 }
 
-/* Thanh công cụ góc trên bên phải */
 .topbar {
   position: fixed;
   top: max(1rem, env(safe-area-inset-top, 1rem));
@@ -104,9 +102,6 @@ body {
 .icon-btn:active { transform: scale(0.95); }
 .icon-btn svg { width: 1.15rem; height: 1.15rem; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* =========================================================
-   WIDGET ĐĨA THAN & BANNER Ở GÓC DƯỚI BÊN TRÁI MÀN HÌNH
-   ========================================================= */
 .vinyl-dock {
   position: fixed;
   left: max(1rem, env(safe-area-inset-left, 1rem));
@@ -326,7 +321,6 @@ body {
   }
 }
 
-/* Sân khấu 3D */
 .stage {
   --w: min(22.5rem, 85vw);
   font-size: calc(var(--w) / 34);
@@ -447,7 +441,6 @@ body {
   margin-top: 0.1em;
 }
 
-/* Bưu thiếp & Thư bên trong */
 .postcard, .letter-mini {
   position: absolute;
   backface-visibility: hidden;
@@ -563,7 +556,6 @@ body {
 .open .letter-mini:hover { transform: translateZ(0.45em) translateY(-8em) rotate(2.5deg); transition-delay: 0s; box-shadow: 0 0.5em 1.3em rgba(0, 0, 0, 0.22); }
 .open .postcard:hover:not(.peek) { transform: translateZ(0.3em) translateY(-8.5em) rotate(-9deg); transition-delay: 0s; }
 
-/* Túi phong bì phía trước */
 .pocket {
   position: absolute;
   inset: 0;
@@ -597,7 +589,6 @@ body {
 .folds { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pocket-border { position: absolute; inset: 0; border: 1.5px solid var(--edge); border-radius: 0.55em; }
 
-/* Nắp phong bì & Con dấu sáp */
 .flap {
   position: absolute;
   left: 0;
@@ -674,7 +665,6 @@ body {
   60% { box-shadow: 0 0.35em 0.8em rgba(80, 10, 20, 0.42), 0 0 0 1.25em rgba(209, 56, 68, 0); }
 }
 
-/* Bảng điều khiển dưới */
 .ui {
   display: flex;
   flex-direction: column;
@@ -739,7 +729,6 @@ body {
   will-change: transform, opacity;
 }
 
-/* Modal đọc thư phóng to (Hỗ trợ nhiều trang giấy) */
 .modal {
   position: fixed;
   inset: 0;
@@ -903,7 +892,6 @@ body {
 }
 .x:hover { background: rgba(0, 0, 0, 0.06); color: var(--accent); }
 
-/* Hộp thoại chỉnh sửa */
 dialog {
   margin: auto;
   border: 1px solid var(--uiline);
@@ -996,7 +984,6 @@ dialog .row { margin-top: 1.1rem; justify-content: flex-end; }
 <canvas id="ambient"></canvas>
 <audio id="bgm" src="music.mp3" loop preload="auto" playsinline></audio>
 
-
 <div class="topbar">
   <button class="icon-btn" id="btnSound" aria-label="Bật/tắt hiệu ứng âm thanh" title="Hiệu ứng âm thanh">
     <svg id="icoSound" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -1006,7 +993,6 @@ dialog .row { margin-top: 1.1rem; justify-content: flex-end; }
   </button>
 </div>
 
-<!-- Đĩa than & Banner bài hát ở góc dưới bên trái -->
 <div class="vinyl-dock" id="vinylDock" role="button" tabindex="0" aria-label="Phát hoặc tạm dừng nhạc" title="Chạm để bật/tắt nhạc">
   <div class="vinyl-banner-bg" id="vinylBannerBg"></div>
   <div class="turntable">
@@ -1121,13 +1107,13 @@ dialog .row { margin-top: 1.1rem; justify-content: flex-end; }
   <input id="eArtistName" maxlength="40" placeholder="Dangrangto" />
   <label for="eMusic">File nhạc trên GitHub (hoặc chọn MP3)</label>
   <div class="music-pick">
-    <input id="eMusic" placeholder="de-danh-cho-em.mp3" />
+    <input id="eMusic" placeholder="music.mp3" />
     <button type="button" class="mini-file-btn" id="btnPickFile">Chọn MP3</button>
     <input type="file" id="eMusicFile" accept="audio/*" hidden />
   </div>
   <label for="eBanner">Ảnh Banner / Bìa đĩa (tùy chọn)</label>
   <input id="eBanner" placeholder="banner.jpg hoặc https://..." />
-  <p class="sub-note">Chỉ cần upload <b>de-danh-cho-em.mp3</b> (và <b>banner.jpg</b> nếu muốn đổi ảnh bìa riêng) lên cùng thư mục với <b>index.html</b> trên GitHub.</p>
+  <p class="sub-note">Upload <b>music.mp3</b> lên cùng thư mục với <b>index.html</b> trên GitHub.</p>
   <div class="row">
     <button class="btn" id="eCancel">Hủy</button>
     <button class="btn main" id="eSave">Lưu lại</button>
@@ -1150,7 +1136,7 @@ dialog .row { margin-top: 1.1rem; justify-content: flex-end; }
         vinylBannerBg = $('vinylBannerBg'), vinylLabel = $('vinylLabel');
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const KEY = 'star-envelope-v10';
+  const KEY = 'star-envelope-v11';
 
   const DEFAULT_BANNER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
@@ -1216,7 +1202,7 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     toastEl.textContent = text;
     toastEl.classList.add('show');
     clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2800);
   }
 
   function applyBannerArt() {
@@ -1238,17 +1224,14 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     probe.src = custom;
   }
 
-  /* =========================================================
-     PHÁT NHẠC NGAY KHI MỞ THƯ (ĐỒNG BỘ TRONG USER GESTURE)
-     ========================================================= */
   let soundOn = true, audioCtx = null;
   let musicPlaying = false, fallbackTimer = null, noteStep = 0;
   let customObjectUrl = null;
   let fallbackIndex = 0;
-  const FALLBACK_FILES = ['de-danh-cho-em.mp3', 'De danh cho em.mp3', 'music.mp3'];
+  const FALLBACK_FILES = ['music.mp3', 'Music.mp3', 'de-danh-cho-em.mp3'];
 
   function prepareAudioSource() {
-    const src = customObjectUrl || (state.music || '').trim() || 'de-danh-cho-em.mp3';
+    const src = customObjectUrl || (state.music || '').trim() || 'music.mp3';
     if (bgm.getAttribute('src') !== src) {
       bgm.src = src;
       bgm.load();
@@ -1257,7 +1240,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
   }
   prepareAudioSource();
 
-  /* Nếu file nhạc chính bị lỗi (404), tự động thử các tên dự phòng khác */
   bgm.addEventListener('error', () => {
     if (customObjectUrl) return;
     while (fallbackIndex < FALLBACK_FILES.length) {
@@ -1271,7 +1253,10 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
         return;
       }
     }
-    if (musicPlaying) startFallbackMusic();
+    if (musicPlaying) {
+      showToast('Không tìm thấy file music.mp3 — đang phát nhạc dự phòng');
+      startFallbackMusic();
+    }
   });
 
   function ensureAudioCtx() {
@@ -1330,7 +1315,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     vinylStatus.textContent = musicPlaying ? 'ĐANG PHÁT' : 'CHẠM ĐỂ PHÁT';
   }
 
-  /* Gọi đồng bộ ngay lập tức trong sự kiện bấm mở thư để trình duyệt không chặn */
   function startMusicImmediate(notify = false) {
     if (musicPlaying && !bgm.paused) return;
     prepareAudioSource();
@@ -1342,10 +1326,9 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
       playPromise.then(() => {
         stopFallbackMusic();
         if (notify) showToast(`Đang phát: ${state.songTitle} - ${state.artistName} ♪`);
-      }).catch(() => {
-        // Nếu chưa upload file MP3 hoặc lỗi giải mã -> chuyển ngay sang nhạc nền dự phòng
+      }).catch(err => {
         startFallbackMusic();
-        if (notify) showToast('Đang phát nhạc nền dự phòng ♪');
+        if (notify) showToast('Lỗi phát file nhạc (' + (err.name || 'Không hỗ trợ') + ')');
       });
     }
   }
@@ -1371,7 +1354,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     }
   });
 
-  /* Hiệu ứng âm thanh mở thư / lật giấy */
   function playTone(type) {
     if (!soundOn || reduce) return;
     try {
@@ -1452,11 +1434,9 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
   }
   render();
 
-  /* Trạng thái mở / đóng phong bì — Kích hoạt nhạc ngay lập tức khi mở */
   let isOpen = false;
   function setOpen(v) {
     if (v) {
-      // Gọi phát nhạc đầu tiên ngay trong sự kiện chạm của người dùng
       startMusicImmediate(false);
     }
     isOpen = v;
@@ -1565,7 +1545,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
   }
   requestAnimationFrame(tick);
 
-  /* Tương tác mở thư, lật mặt, đọc thư */
   scene.addEventListener('click', () => {
     if (!moved && !isOpen) setOpen(true);
   });
@@ -1606,7 +1585,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
   });
   act(letterMini, openLetter);
 
-  /* Phân trang tự động theo kích thước thật của tờ giấy + hiệu ứng gõ chữ */
   let pages = [''], curPage = 0, timer = 0;
 
   function paginateText(text) {
@@ -1684,7 +1662,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
 
   function openLetter() {
     playTone('paper');
-    // Đảm bảo nhạc cũng phát nếu người dùng mở thẳng tờ thư
     startMusicImmediate(false);
     modal.classList.add('show');
     $('lTo').style.display = 'block';
@@ -1742,7 +1719,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     }
   });
 
-  /* Chỉnh sửa lời nhắn & nhạc */
   $('btnEdit').addEventListener('click', () => {
     $('eTo').value = state.to;
     $('eMsg').value = state.msg;
@@ -1789,7 +1765,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     showToast('Đã cập nhật lá thư & đĩa nhạc!');
   });
 
-  /* Chia sẻ lá thư qua liên kết */
   $('btnShare').addEventListener('click', async () => {
     try {
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
@@ -1806,7 +1781,6 @@ Và cuối cùng, bạn xin chúc Linh có một sinh nhật thật là hoành t
     }
   });
 
-  /* Hiệu ứng hạt sao lấp lánh nền (Canvas) */
   if (!reduce) {
     const canvas = $('ambient');
     const ctx = canvas.getContext('2d');
